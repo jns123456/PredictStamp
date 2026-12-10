@@ -69,6 +69,19 @@ class FetchPricePointsTests(SimpleTestCase):
         self.assertEqual(mock_get.call_count, 2)
         mock_sleep.assert_called_once_with(1)
 
+    @patch("integrations.polymarket.chart.requests.get")
+    @patch("integrations.polymarket.chart.logger")
+    def test_returns_empty_on_gone_price_history(self, mock_logger, mock_get):
+        gone = MagicMock()
+        gone.status_code = 410
+        mock_get.return_value = gone
+
+        points = _fetch_price_points("token-a", interval="max", fidelity=1440)
+
+        self.assertEqual(points, [])
+        mock_get.assert_called_once()
+        mock_logger.warning.assert_called_once()
+
     @patch("integrations.polymarket.chart.time.sleep")
     @patch("integrations.polymarket.chart.requests.get")
     @patch("integrations.services.logger")

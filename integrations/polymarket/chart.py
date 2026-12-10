@@ -381,6 +381,13 @@ def _fetch_price_points(token_id, *, interval, fidelity):
             interval=interval,
             fidelity=fidelity,
         )
+        if response.status_code in (404, 410):
+            logger.warning(
+                "Polymarket price history unavailable for %s (HTTP %s)",
+                token_id,
+                response.status_code,
+            )
+            return []
         if response.status_code >= 500:
             logger.warning(
                 "Failed to fetch Polymarket price history for %s (HTTP %s)",
